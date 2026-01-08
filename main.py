@@ -19,6 +19,7 @@ class WifiApp(ctk.CTk):
 
         self.title("WiFi Guard - Diagnostic & Security v1.0")
         self.geometry("1100x700")
+        self.protocol("WM_DELETE_WINDOW", self.on_closing)
 
         # Layout Configuration
         self.grid_columnconfigure(1, weight=1)
@@ -49,6 +50,11 @@ class WifiApp(ctk.CTk):
         # Main Scrollable Frame
         self.main_frame = ctk.CTkScrollableFrame(self, label_text="Tableau de Bord")
         self.main_frame.grid(row=0, column=1, padx=20, pady=20, sticky="nsew")
+
+    def on_closing(self):
+        """Arrêt propre de l'application."""
+        self.stop_attack = True
+        self.destroy()
 
     def clear_main_frame(self, title):
         self.main_frame.configure(label_text=title)
@@ -223,6 +229,9 @@ class WifiApp(ctk.CTk):
         self.use_alpha = ctk.CTkCheckBox(opt_inner, text="a-z")
         self.use_alpha.grid(row=0, column=3, padx=5)
 
+        self.use_symbols = ctk.CTkCheckBox(opt_inner, text="Symboles (!@#)")
+        self.use_symbols.grid(row=0, column=4, padx=5)
+
         # Optimization Settings
         opt_speed = ctk.CTkFrame(settings_frame, fg_color="transparent")
         opt_speed.pack(pady=5)
@@ -273,6 +282,7 @@ class WifiApp(ctk.CTk):
         chars = ""
         if self.use_digits.get(): chars += string.digits
         if self.use_alpha.get(): chars += string.ascii_lowercase
+        if self.use_symbols.get(): chars += string.punctuation
         
         try:
             length = int(self.length_var.get())
@@ -351,7 +361,7 @@ class WifiApp(ctk.CTk):
             start_check = time.time()
             success = False
             while time.time() - start_check < timeout:
-                time.sleep(0.2)
+                time.sleep(0.1)
                 status = subprocess.check_output(["netsh", "wlan", "show", "interfaces"]).decode('utf-8', errors="ignore")
                 if f" {ssid}" in status and ("Connecté" in status or "Connected" in status):
                     success = True
@@ -370,11 +380,3 @@ if __name__ == "__main__":
     app = WifiApp()
     app.mainloop()
 
-    def copy_to_clipboard(self, text):
-        self.clipboard_clear()
-        self.clipboard_append(text)
-        messagebox.showinfo("Copié", "Mot de passe copié dans le presse-papiers !")
-
-if __name__ == "__main__":
-    app = WifiApp()
-    app.mainloop()
